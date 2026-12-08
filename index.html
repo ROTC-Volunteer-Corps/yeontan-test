@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연탄 후원 송금 버튼 테스트 (비공개)</title>
+<style>
+  body{font-family:-apple-system,"Malgun Gothic",sans-serif;background:#faf6f0;color:#2a2320;margin:0;padding:40px 20px;text-align:center}
+  h1{font-size:20px;margin:0 0 8px}
+  .sub{font-size:14px;color:#5a4a40;margin:0 0 24px}
+  .acct{background:#fff;border-radius:14px;padding:18px;max-width:420px;margin:0 auto 20px;text-align:left;line-height:1.7}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:420px;margin:0 auto}
+  button{height:84px;border:0;border-radius:18px;font-size:17px;font-weight:800;cursor:pointer}
+  .toss{background:#0064FF;color:#fff}
+  .kakao{background:#FEE500;color:#191919}
+  #msg{margin-top:20px;font-size:15px;min-height:48px;color:#5a4a40}
+  .warn{font-size:13px;color:#8a2a1a;margin-top:18px}
+</style>
+</head>
+<body>
+  <h1>연탄 후원 송금 버튼 테스트</h1>
+  <p class="sub">휴대폰에서만 확인하세요. 실제 송금은 누르지 마세요.</p>
+
+  <div class="acct">
+    은행: <strong>국민은행</strong><br>
+    예금주: <strong>(사)ROTC사회공헌단</strong><br>
+    계좌번호: <strong id="acct-no">867701-04-133245</strong>
+  </div>
+
+  <div class="btns">
+    <button class="toss" onclick="openApp('supertoss://','토스')">토스로 보내기</button>
+    <button class="kakao" onclick="openApp('kakaopay://','카카오페이')">카카오페이로 보내기</button>
+  </div>
+
+  <div id="msg"></div>
+  <p class="warn">받는 분이 "(사)ROTC사회공헌단"인지 확인한 뒤에만 보내세요.</p>
+
+<script>
+function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) {
+    return navigator.clipboard.writeText(t);
+  }
+  return new Promise(function(res,rej){
+    var ta=document.createElement('textarea'); ta.value=t;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy') ? res() : rej(); }catch(e){ rej(e); }
+    document.body.removeChild(ta);
+  });
+}
+function openApp(scheme, name){
+  var acct = document.getElementById('acct-no').textContent.trim();
+  var msg = document.getElementById('msg');
+  copyText(acct).then(function(){
+    msg.textContent = '계좌번호를 복사했습니다. ' + name + ' 앱을 엽니다. 받는 분이 맞는지 확인 후 붙여넣기 하세요.';
+    var opened = false;
+    var timer = setTimeout(function(){
+      if (!opened) msg.textContent = name + ' 앱이 없거나 열리지 않았습니다. 계좌번호를 복사했으니 은행 앱에 붙여넣기 하세요.';
+    }, 1500);
+    window.addEventListener('pagehide', function(){ opened = true; }, {once:true});
+    window.location.href = scheme;
+  }).catch(function(){
+    msg.textContent = '복사가 안 되었습니다. 계좌번호를 직접 길게 눌러 복사해 주세요.';
+  });
+}
+</script>
+</body>
+</html>
